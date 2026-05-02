@@ -25,7 +25,7 @@ public interface FindingRepository extends JpaRepository<Finding, Long> {
     @Query("SELECT f.secretType, COUNT(f) FROM Finding f GROUP BY f.secretType ORDER BY COUNT(f) DESC")
     List<Object[]> countBySecretType();
 
-    @Query(value = "SELECT CAST(f.created_at AS DATE) as day, COUNT(*) FROM findings f GROUP BY day ORDER BY day DESC", nativeQuery = true)
+    @Query("SELECT CAST(f.createdAt AS date), COUNT(f) FROM Finding f GROUP BY CAST(f.createdAt AS date) ORDER BY CAST(f.createdAt AS date) DESC")
     List<Object[]> countByDay();
 
     long countByScanId(Long scanId);

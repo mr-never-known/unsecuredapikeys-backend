@@ -6,6 +6,7 @@ import com.unsecuredapikeys.model.Scan;
 import com.unsecuredapikeys.model.dto.ScanRequest;
 import com.unsecuredapikeys.model.dto.ScanResponse;
 import com.unsecuredapikeys.repository.ScanRepository;
+import com.unsecuredapikeys.repository.ScannedRepoRepository;
 import com.unsecuredapikeys.scanner.SecretScanner;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,6 +28,7 @@ public class ScanService {
     private final ScanRepository scanRepository;
     private final GitHubApiClient gitHubApiClient;
     private final SecretScanner secretScanner;
+    private final ScannedRepoRepository scannedRepoRepository;
 
     @Transactional(readOnly = true)
     public Page<ScanResponse> getAllScans(Pageable pageable) {
@@ -94,10 +96,19 @@ public class ScanService {
                 String repoFullName = (String) repo.get("full_name");
                 String repoUrl = (String) repo.get("html_url");
 
+                // Skip if repo was previously scanned and found clean
+                if (scannedRepoRepository.existsByRepoNameAndHasFindingsIsFalse(repoFullName)) {
+                    log.info("Skipping clean repo (already scanned): {}", repoFullName);
+                    continue;
+                }
+
                 log.info("Scanning repo: {}", repoFullName);
 
                 // Get file contents from the repo
-                List<Map<String, Object>> files = gitHubApiClient.getRepositoryFiles(repoFullName);
+                String defaultBranch = (String) repo.get("default_branch");
+                List<Map<String, Object>> files = gitHubApiClient.getRepositoryFiles(repoFullName, defaultBranch);
+
+                int repoFindings = 0;
 
                 for (Map<String, Object> file : files) {
                     String filePath = (String) file.get("path");
@@ -123,8 +134,19 @@ public class ScanService {
                                 .build();
                         scan.getFindings().add(finding);
                         totalFindings++;
+                        repoFindings++;
                     }
                 }
+
+                // Update scan history for this repo
+                var scannedRepo = scannedRepoRepository.findByRepoName(repoFullName)
+                        .orElse(com.unsecuredapikeys.model.ScannedRepo.builder().repoName(repoFullName).build());
+                
+                scannedRepo.setScanId(scanId);
+                scannedRepo.setRepoUrl(repoUrl);
+                scannedRepo.setScannedAt(LocalDateTime.now());
+                scannedRepo.setHasFindings(repoFindings > 0);
+                scannedRepoRepository.save(scannedRepo);
             }
 
             scan.setReposScanned(repos.size());

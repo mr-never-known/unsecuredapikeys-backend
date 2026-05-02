@@ -1,18 +1,16 @@
 package com.unsecuredapikeys.scanner;
 
-import java.util.regex.Pattern;
-
 /**
- * Immutable record representing a compiled secret detection pattern.
+ * A lightweight record representing a secret detection pattern.
+ * Used by the scanner for efficient regex matching.
  */
 public record SecretPattern(
-        String name,
-        String secretType,
-        Pattern compiledRegex,
-        String rawRegex,
-        String description
+    String name,
+    String secretType,
+    String regex,
+    String description
 ) {
-    public SecretPattern(String name, String secretType, String regex, String description) {
-        this(name, secretType, Pattern.compile(regex), regex, description);
+    public java.util.regex.Pattern compiledRegex() {
+        return java.util.regex.Pattern.compile(regex, java.util.regex.Pattern.CASE_INSENSITIVE);
     }
 }

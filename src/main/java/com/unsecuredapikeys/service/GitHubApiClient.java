@@ -57,14 +57,14 @@ public class GitHubApiClient {
      */
     public List<Map<String, Object>> searchRepositories(String query, String language, int maxResults) {
         try {
-            String searchQuery = language != null ? query + " language:" + language : query;
+            String searchQuery = (language != null && !language.isBlank()) ? query + " language:" + language : query;
 
             Map<String, Object> response = webClient.get()
                     .uri(uriBuilder -> uriBuilder
                             .path("/search/repositories")
                             .queryParam("q", searchQuery)
                             .queryParam("sort", "updated")
-                            .queryParam("per_page", Math.min(maxResults, 30))
+                            .queryParam("per_page", Math.min(maxResults, 100))
                             .build())
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
@@ -85,13 +85,14 @@ public class GitHubApiClient {
     /**
      * Get the file tree of a repository (top-level + common config directories).
      */
-    public List<Map<String, Object>> getRepositoryFiles(String repoFullName) {
+    public List<Map<String, Object>> getRepositoryFiles(String repoFullName, String branch) {
         List<Map<String, Object>> scannableFiles = new ArrayList<>();
 
         try {
             // Get the repo tree recursively
+            String treeSha = (branch != null) ? branch : "HEAD";
             List<Map<String, Object>> tree = webClient.get()
-                    .uri("/repos/{repo}/git/trees/HEAD?recursive=1", repoFullName)
+                    .uri("/repos/{repo}/git/trees/{sha}?recursive=1", repoFullName, treeSha)
                     .retrieve()
                     .bodyToMono(new ParameterizedTypeReference<Map<String, Object>>() {})
                     .map(response -> {
