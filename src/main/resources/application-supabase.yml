@@ -1,0 +1,30 @@
+spring:
+  config:
+    activate:
+      on-profile: supabase
+  datasource:
+    url: jdbc:postgresql://${SUPABASE_DB_HOST}:${SUPABASE_DB_PORT:5432}/${SUPABASE_DB_NAME:postgres}?sslmode=require&sslrootcert=/dev/null
+    username: ${SUPABASE_DB_USER}
+    password: ${SUPABASE_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 5          # Conservative for Supabase free tier (60 conn limit)
+      minimum-idle: 2
+      idle-timeout: 300000           # 5 min — release idle connections quickly
+      max-lifetime: 900000           # 15 min — rotate connections before Supabase timeout
+      connection-timeout: 10000      # 10s — fail fast if Supabase is unreachable
+      leak-detection-threshold: 30000
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update               # Auto-create/update tables on startup
+    show-sql: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+
+logging:
+  level:
+    com.unsecuredapikeys: INFO
+    org.hibernate.SQL: WARN

@@ -1,0 +1,54 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.swn
+*~
+.DS_Store
+
+# Build
+/build/
+/dist/
+*.class
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# Gradle
+.gradle/
+gradle-app.setting
+!gradle/wrapper/gradle-wrapper.jar
+.gradletasknamecache
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.release
+release.properties
+
+# Environment
+.env
+.env.local
+.env.*.local
+application-dev.yml
+application-supabase-local.yml
+
+# Logs
+logs/
+*.log
+log.txt
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Railway
+.railway/
+railway.json
+
+# Spring Boot
+*.sqlite
+*.h2.db

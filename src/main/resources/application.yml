@@ -1,0 +1,66 @@
+server:
+  port: 8080
+  shutdown: graceful
+
+spring:
+  application:
+    name: unsecuredapikeys
+  lifecycle:
+    timeout-per-shutdown-phase: 30s
+  threads:
+    virtual:
+      enabled: true
+  datasource:
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        format_sql: true
+        jdbc:
+          time_zone: UTC
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    default-property-inclusion: non_null
+
+app:
+  api:
+    prefix: /api/v1
+  pagination:
+    default-size: 20
+    max-size: 100
+  github:
+    base-url: https://api.github.com
+    token: ${GITHUB_API_TOKEN:}
+    rate-limit:
+      max-requests-per-hour: 5000
+  scan:
+    async-pool-size: 4
+    cron: ${SCAN_CRON:0 0 */6 * * *}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    operations-sorter: alpha
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  endpoint:
+    health:
+      show-details: when-authorized
+
+logging:
+  level:
+    com.unsecuredapikeys: INFO
+    org.springframework.web: INFO

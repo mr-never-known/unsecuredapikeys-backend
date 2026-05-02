@@ -1,0 +1,65 @@
+spring:
+  config:
+    activate:
+      on-profile: production
+  datasource:
+    url: ${DATABASE_URL}
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 10000
+      idle-timeout: 300000
+      max-lifetime: 900000
+      leak-detection-threshold: 30000
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+
+server:
+  port: ${PORT:8080}
+  shutdown: graceful
+  servlet:
+    context-path: /
+  compression:
+    enabled: true
+    min-response-size: 1024
+
+app:
+  api:
+    prefix: /api/v1
+  pagination:
+    default-size: 20
+    max-size: 100
+  github:
+    base-url: https://api.github.com
+    token: ${GITHUB_API_TOKEN}
+    rate-limit:
+      max-requests-per-hour: 5000
+  scan:
+    async-pool-size: 8
+    cron: ${SCAN_CRON:0 0 */6 * * *}
+
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    enabled: true
+
+logging:
+  level:
+    root: INFO
+    com.unsecuredapikeys: INFO
+    org.hibernate: WARN
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %logger{36} - %msg%n"
